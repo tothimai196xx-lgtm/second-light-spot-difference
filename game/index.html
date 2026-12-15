@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SECOND LIGHT — Anchor the Drift · Spot the Difference</title>
+<meta name="description" content="A spot-the-difference campaign of 36 scenes and 360 drifts across 6 chapters. Anchor the Drift: combo streaks, rising Fog, Echo Pulse hints and a Zoom Lens.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚓</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ======================= MENU / CAMPAIGN MAP ======================= -->
+<main id="menu-screen">
+  <header class="menu-hero">
+    <p class="eyebrow">THE GLASSHOUSE OBSERVATORY PRESENTS</p>
+    <h1>SECOND&nbsp;LIGHT</h1>
+    <p class="tagline">Every painting exists twice: the <b>Present</b>, and the way it is
+      <b>Remembered</b>. Memory drifts — things vanish, appear, change colour, move, grow,
+      swap places and mirror themselves. <b>Anchor the Drift</b>: find each difference to pin
+      a fragment of the keeper's journal, chain finds into a combo, and keep the Fog down.</p>
+    <div id="counts-band" class="counts-band"></div>
+    <div class="mode-row">
+      <button id="continue-button" class="primary-btn">▶ Continue the Campaign</button>
+      <button id="daily-button" class="mode-btn">☀ Daily Drift</button>
+      <button id="endless-button" class="mode-btn">∞ Endless Drift</button>
+    </div>
+    <div id="difficulty-row" class="difficulty-row"></div>
+    <p id="anchored-total" class="anchored-total"></p>
+  </header>
+
+  <section class="howto">
+    <h2>How to Anchor the Drift</h2>
+    <div class="howto-grid">
+      <div><b>👁 Compare</b><p>Left is the Present, right is the Remembered. Click <em>either</em> painting where they disagree — 7 kinds of drift hide in every scene.</p></div>
+      <div><b>⚓ Anchor &amp; combo</b><p>Each find anchors a journal fragment and grows your streak: combo ×2, ×3, ×4, ×5 multiplies the score.</p></div>
+      <div><b>🌫 Beware the Fog</b><p>A wrong click raises the Fog over both paintings, breaks your combo and costs 5 seconds. Anchoring a drift pushes the Fog back.</p></div>
+      <div><b>◉ Echo Pulse &amp; Zoom Lens</b><p>Press <kbd>H</kbd> for a limited Echo Pulse that rings the quadrant of a hidden drift. Hold <kbd>Z</kbd> (or hold the mouse) for the ×2.1 Zoom Lens.</p></div>
+    </div>
+    <p class="controls-line">Controls: mouse click · <kbd>←↑↓→</kbd>/<kbd>WASD</kbd> reticle · <kbd>Tab</kbd> switch painting ·
+      <kbd>Enter</kbd>/<kbd>Space</kbd> anchor · <kbd>H</kbd> Echo Pulse · hold <kbd>Z</kbd> Zoom Lens · <kbd>P</kbd> pause · <kbd>R</kbd> restart</p>
+  </section>
+
+  <section id="chapter-map" class="chapter-map"></section>
+  <footer class="menu-foot">36 scenes · 6 chapters · 360 drifts · drawn entirely in code, playable offline.</footer>
+</main>
+
+<!-- ======================= PLAY ======================= -->
+<main id="play-screen" class="hidden">
+  <header class="hud">
+    <div class="hud-left">
+      <h2 id="scene-title">Scene</h2>
+      <p id="scene-sub"></p>
+    </div>
+    <div class="hud-remaining">
+      <span id="remaining-count">10</span>
+      <small id="remaining-label">drifts remain</small>
+      <div id="progress-dots" class="progress-dots"></div>
+    </div>
+    <div class="hud-stats">
+      <div class="stat"><small>SCORE</small><b id="score-value">0</b></div>
+      <div class="stat"><small>TIME</small><b id="timer-value">3:30</b></div>
+      <div class="stat fog"><small id="fog-meter">Fog ░░░░░</small><b id="combo-value">Anchor drifts to build a combo</b></div>
+    </div>
+    <div class="hud-actions">
+      <button id="hint-button" class="hud-btn gold">◉ Echo Pulse (3)</button>
+      <button id="pause-button" class="hud-btn">⏸ Pause</button>
+      <button id="restart-button" class="hud-btn">↻ Restart</button>
+      <button id="mute-button" class="hud-btn">🔊 Sound on</button>
+      <button id="menu-button" class="hud-btn">🗺 Map</button>
+    </div>
+  </header>
+
+  <section class="panels">
+    <figure class="panel">
+      <figcaption><span class="panel-tag present">PRESENT</span> as it truly is</figcaption>
+      <canvas id="panel-present" width="600" height="470"></canvas>
+    </figure>
+    <div class="versus" aria-hidden="true">⚓</div>
+    <figure class="panel">
+      <figcaption><span class="panel-tag remembered">REMEMBERED</span> as memory insists</figcaption>
+      <canvas id="panel-remembered" width="600" height="470"></canvas>
+    </figure>
+  </section>
+
+  <footer class="journal-strip">
+    <span class="journal-label">📖 KEEPER'S JOURNAL</span>
+    <p id="journal-text">The journal is blank.</p>
+    <span class="journal-keys"><kbd>H</kbd> pulse · hold <kbd>Z</kbd> lens · <kbd>P</kbd> pause</span>
+  </footer>
+
+  <!-- Pause overlay -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="overlay-card">
+      <h2>Paused — the Fog waits</h2>
+      <p>The paintings hold their breath.</p>
+      <div class="overlay-actions">
+        <button id="resume-button" class="primary-btn">▶ Resume</button>
+        <button id="pause-restart-button" class="mode-btn">↻ Restart scene</button>
+        <button id="pause-menu-button" class="mode-btn">🗺 Campaign map</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Complete overlay -->
+  <div id="complete-overlay" class="overlay hidden">
+    <div class="overlay-card wide">
+      <h2 id="complete-title">Memory Anchored</h2>
+      <div id="complete-stars" class="complete-stars">★★★</div>
+      <div id="complete-stats" class="complete-stats"></div>
+      <h3>Journal fragments anchored</h3>
+      <ul id="complete-journal" class="complete-journal"></ul>
+      <div class="overlay-actions">
+        <button id="next-button" class="primary-btn">Next Scene →</button>
+        <button id="replay-button" class="mode-btn">↻ Replay</button>
+        <button id="complete-menu-button" class="mode-btn">🗺 Campaign map</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="js/data-scenes.js"></script>
+<script src="js/art-objects.js"></script>
+<script src="js/art-scenes.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
